@@ -1,0 +1,77 @@
+  --- line [{
+  --- line "candidates": [
+  --- line {
+  --- line "content": {
+  --- line "parts": [
+  --- line {
+  --- line "text": "Ch"
+  --- line }
+  --- line ],
+  --- line "role": "model"
+  --- line }
+  --- line }
+  --- line ],
+  --- line "usageMetadata": {
+  --- line "promptTokenCount": 3,
+  --- line "totalTokenCount": 3,
+  --- line "promptTokensDetails": [
+  --- line {
+  --- line "modality": "TEXT",
+  --- line "tokenCount": 3
+  --- line }
+  --- line ]
+  --- line },
+  --- line "modelVersion": "gemini-1.5-flash-002"
+  --- line }
+  --- line ,
+  --- line {
+  --- line "candidates": [
+  --- line {
+  --- line "content": {
+  --- line "parts": [
+  --- line {
+  --- line "text": "ào bạn!\n"
+  --- line }
+  --- line ],
+  --- line "role": "model"
+  --- line },
+  --- line "finishReason": "STOP",
+  --- line "safetyRatings": [
+  --- line {
+  --- line "category": "HARM_CATEGORY_HATE_SPEECH",
+  --- line "probability": "NEGLIGIBLE"
+  --- line },
+  --- line {
+  --- line "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+  --- line "probability": "NEGLIGIBLE"
+  --- line },
+  --- line {
+  --- line "category": "HARM_CATEGORY_HARASSMENT",
+  --- line "probability": "NEGLIGIBLE"
+  --- line },
+  --- line {
+  --- line "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+  --- line "probability": "NEGLIGIBLE"
+  --- line }
+  --- line ]
+  --- line }
+  --- line ],
+  --- line "usageMetadata": {
+  --- line "promptTokenCount": 2,
+  --- line "candidatesTokenCount": 5,
+  --- line "totalTokenCount": 7,
+  --- line "promptTokensDetails": [
+  --- line {
+  --- line "modality": "TEXT",
+  --- line "tokenCount": 2
+  --- line }
+  --- line ],
+  --- line "candidatesTokensDetails": [
+  --- line {
+  --- line "modality": "TEXT",
+  --- line "tokenCount": 5
+  --- line }
+  --- line ]
+  --- line },
+  --- line "modelVersion": "gemini-1.5-flash-002"
+  --- line }
