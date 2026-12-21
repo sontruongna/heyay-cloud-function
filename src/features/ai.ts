@@ -1,17 +1,13 @@
 import { logger } from "firebase-functions";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { createOpenAI } from "@ai-sdk/openai";
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createMistral } from "@ai-sdk/mistral";
-import { createDeepSeek } from "@ai-sdk/deepseek";
-import { createXai } from "@ai-sdk/xai";
-import { LanguageModel, generateText, smoothStream, streamText } from "ai";
+import { generateText, smoothStream, streamText } from "ai";
 import { onRequest } from "firebase-functions/v2/https";
-import { GoogleSafetySettings } from "../constants";
 import { isPost, validateHttpRequest } from "../shared/http";
+import type { GeneratedLanguageModel } from "./ai-providers/types";
 
 export const streamGenerateContent = onRequest(
   {
+    region: "asia-east1",
+    minInstances: 1,
     secrets: [
       "GOOGLE_GEMINI_API_KEY",
       "OPENAI_API_KEY",
@@ -52,7 +48,7 @@ export const streamGenerateContent = onRequest(
         return;
       }
 
-      const generated = createLanguageModel(provider, model, webSearch);
+      const generated = await createLanguageModel(provider, model, webSearch);
       const input = {
         model: generated.model,
         messages,
@@ -90,58 +86,42 @@ export const streamGenerateContent = onRequest(
   },
 );
 
-function createLanguageModel(
+async function createLanguageModel(
   provider: string,
   modelName: string,
   webSearch: boolean,
-) {
-  let model: LanguageModel;
-  let tools: Record<string, unknown> = {};
-  let providerOptions: Record<string, unknown> = {};
+): Promise<GeneratedLanguageModel> {
   switch (provider) {
     case "google": {
-      const create = createGoogleGenerativeAI({
-        apiKey: process.env.GOOGLE_GEMINI_API_KEY,
-      });
-      model = create(modelName);
-      providerOptions = {
-        google: { safetySettings: GoogleSafetySettings },
-      };
-      if (webSearch) {
-        tools = { google_search: create.tools.googleSearch({}) };
-      }
-      break;
+      const { createGoogleLanguageModel } =
+        await import("./ai-providers/google.js");
+      return createGoogleLanguageModel(modelName, webSearch);
     }
     case "openai": {
-      const create = createOpenAI({ apiKey: process.env.OPENAI_API_KEY });
-      model = create.responses(modelName);
-      if (webSearch) {
-        tools = { web_search: create.tools.webSearch() };
-      }
-      break;
+      const { createOpenAILanguageModel } =
+        await import("./ai-providers/openai.js");
+      return createOpenAILanguageModel(modelName, webSearch);
     }
     case "anthropic": {
-      const create = createAnthropic({
-        apiKey: process.env.ANTHROPIC_API_KEY,
-      });
-      model = create(modelName);
-      if (webSearch) {
-        tools = { web_search: create.tools.webSearch_20250305() };
-      }
-      break;
+      const { createAnthropicLanguageModel } =
+        await import("./ai-providers/anthropic.js");
+      return createAnthropicLanguageModel(modelName, webSearch);
     }
-    case "mistral":
-      model = createMistral({ apiKey: process.env.MISTRAL_API_KEY })(modelName);
-      providerOptions = { mistral: { safePrompt: false } };
-      break;
-    case "deepseek":
-      model = createDeepSeek({ apiKey: process.env.DEEPSEEK_API_KEY })(modelName);
-      break;
-    case "xai":
-      model = createXai({ apiKey: process.env.XAI_API_KEY })(modelName);
-      break;
+    case "mistral": {
+      const { createMistralLanguageModel } =
+        await import("./ai-providers/mistral.js");
+      return createMistralLanguageModel(modelName);
+    }
+    case "deepseek": {
+      const { createDeepSeekLanguageModel } =
+        await import("./ai-providers/deepseek.js");
+      return createDeepSeekLanguageModel(modelName);
+    }
+    case "xai": {
+      const { createXaiLanguageModel } = await import("./ai-providers/xai.js");
+      return createXaiLanguageModel(modelName);
+    }
     default:
       throw new Error(`Unsupported provider: ${provider}`);
   }
-  return { model, tools, providerOptions };
 }
