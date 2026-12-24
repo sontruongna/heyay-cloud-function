@@ -1,4 +1,9 @@
-node_modules
-node_modules
-/lib/
-src/service-account.json
+node_modules/
+.DS_Store
+*-debug.log
+*-debug.*.log
+.env
+.env.*
+!.env.example
+.secret.local
+service-account*.json
