@@ -38,7 +38,7 @@ export const messagePushNotification = onDocumentCreated(
         thread.delete ||
         message.createBy === "system" ||
         message.offNoti ||
-        threadDoc.id.includes("_art") ||
+        // threadDoc.id.includes("_art") ||
         !uids?.length
       )
         return null;
@@ -179,23 +179,21 @@ function pushNotification(
   data?: any,
   photo?: string,
 ) {
-  return admin
-    .messaging()
-    .sendEachForMulticast({
-      tokens,
-      data,
-      android: { priority: "high", notification: {} },
-      apns: {
-        payload: {
-          aps: {
-            "mutable-content": 1,
-            "content-available": 1,
-            alert: { title, body },
-            sound: "default",
-          },
+  return admin.messaging().sendEachForMulticast({
+    tokens,
+    data,
+    android: { priority: "high", notification: {} },
+    apns: {
+      payload: {
+        aps: {
+          "mutable-content": 1,
+          "content-available": 1,
+          alert: { title, body },
+          sound: "default",
         },
-        headers: { "apns-priority": "10" },
-        fcmOptions: { imageUrl: photo },
       },
-    });
+      headers: { "apns-priority": "10" },
+      fcmOptions: { imageUrl: photo },
+    },
+  });
 }
