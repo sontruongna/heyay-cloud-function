@@ -61,13 +61,18 @@ export const streamGenerateContent = onRequest(
         response.setHeader("Content-Type", "text/event-stream");
         response.setHeader("Cache-Control", "no-cache");
         response.setHeader("Connection", "keep-alive");
-        for await (const textPart of streamText({
+        for await (const part of streamText({
           ...input,
           experimental_transform: smoothStream({ delayInMs: null }),
-        }).textStream) {
-          response.write(
-            `data: ${JSON.stringify({ text: textPart, stoped: false })}\n\n`,
-          );
+        }).fullStream) {
+          if (part.type === "error") {
+            throw part.error;
+          }
+          if (part.type === "text-delta") {
+            response.write(
+              `data: ${JSON.stringify({ text: part.text, stoped: false })}\n\n`,
+            );
+          }
         }
         response.write(`data: ${JSON.stringify({ text: "", stoped: true })}`);
         response.end();
@@ -82,6 +87,13 @@ export const streamGenerateContent = onRequest(
       }
     } catch (error) {
       logger.error("Lỗi không xác định:", error);
+      const message = "Không thể tạo nội dung.";
+      if (response.headersSent) {
+        const event = { text: "", stoped: true, error: message };
+        response.end(`data: ${JSON.stringify(event)}\n\n`);
+        return;
+      }
+      response.status(500).type("json").json({ error: message });
     }
   },
 );
