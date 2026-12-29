@@ -23,7 +23,7 @@
   "dependencies": {
     "@ai-sdk/anthropic": "^2.0.29",
     "@ai-sdk/deepseek": "^1.0.23",
-    "@ai-sdk/google": "^2.0.23",
+    "@ai-sdk/google": "^2.0.117",
     "@ai-sdk/mistral": "^2.0.19",
     "@ai-sdk/openai": "^2.0.52",
     "@ai-sdk/xai": "^2.0.26",
